@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Event Management</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f8f9fa;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .filter-container {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    select {
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .events-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .event-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .event-card h3 {
+      margin: 0;
+      color: #444;
+    }
+
+    .event-card p {
+      color: #555;
+    }
+
+    .event-card button {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .event-card button:hover {
+      background-color: #0056b3;
+    }
+
+    /* Form Popup */
+    .form-popup {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .form-container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      width: 350px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .form-container h2 {
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .form-container input,
+    .form-container select {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    .form-container button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      margin-top: 10px;
+    }
+
+    .submit-btn {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .cancel-btn {
+      background-color: #dc3545;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <h1>Event Management</h1>
+
+  <div class="filter-container">
+    <label for="categoryFilter"><strong>Filter by Category:</strong></label>
+    <select id="categoryFilter" onchange="filterEvents()">
+      <option value="all">All</option>
+      <option value="workshop">Workshop</option>
+      <option value="fashion">Fashion Show</option>
+      <option value="exhibition">Exhibition</option>
+    </select>
+  </div>
+
+  <h2>Upcoming Events</h2>
+  <div class="events-container" id="upcomingEvents"></div>
+
+  <h2>Recent Events</h2>
+  <div class="events-container" id="recentEvents"></div>
+
+  <!-- Registration Form -->
+  <div class="form-popup" id="eventForm">
+    <div class="form-container">
+      <h2>Event Registration</h2>
+      <form id="registrationForm">
+        <input type="text" id="name" placeholder="Full Name" required />
+        <input type="email" id="email" placeholder="Email Address" required />
+        <input type="tel" id="phone" placeholder="Phone Number" required />
+        <input type="text" id="selectedEvent" readonly />
+
+        <button type="submit" class="submit-btn">Submit</button>
+        <button type="button" class="cancel-btn" onclick="closeForm()">Cancel</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const upcomingEventsData = [
+      { name: "Student Workshop", category: "workshop", date: "2025-11-10" },
+      { name: "Winter Fashion Show", category: "fashion", date: "2025-12-05" },
+      { name: "Art & Design Exhibition", category: "exhibition", date: "2025-11-25" },
+    ];
+
+    const recentEventsData = [
+      { name: "Coding Bootcamp", category: "workshop", date: "2025-09-15" },
+      { name: "Autumn Fashion Gala", category: "fashion", date: "2025-08-28" },
+    ];
+
+    function displayEvents() {
+      const upcoming = document.getElementById("upcomingEvents");
+      const recent = document.getElementById("recentEvents");
+      upcoming.innerHTML = "";
+      recent.innerHTML = "";
+
+      upcomingEventsData.forEach((event) => {
+        const card = createEventCard(event);
+        upcoming.appendChild(card);
+      });
+
+      recentEventsData.forEach((event) => {
+        const card = createEventCard(event);
+        recent.appendChild(card);
+      });
+    }
+
+    function createEventCard(event) {
+      const card = document.createElement("div");
+      card.className = "event-card";
+      card.setAttribute("data-category", event.category);
+      card.innerHTML = `
+        <h3>${event.name}</h3>
+        <p><strong>Date:</strong> ${event.date}</p>
+        <p><strong>Category:</strong> ${event.category}</p>
+        <button onclick="openForm('${event.name}')">Enroll</button>
+      `;
+      return card;
+    }
+
+    function filterEvents() {
+      const filter = document.getElementById("categoryFilter").value;
+      const cards = document.querySelectorAll(".event-card");
+
+      cards.forEach((card) => {
+        const category = card.getAttribute("data-category");
+        card.style.display = (filter === "all" || category === filter) ? "block" : "none";
+      });
+    }
+
+    function openForm(eventName) {
+      document.getElementById("eventForm").style.display = "flex";
+      document.getElementById("selectedEvent").value = eventName;
+    }
+
+    function closeForm() {
+      document.getElementById("eventForm").style.display = "none";
+      document.getElementById("registrationForm").reset();
+    }
+
+    document.getElementById("registrationForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const userData = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        phone: document.getElementById("phone").value,
+        event: document.getElementById("selectedEvent").value,
+      };
+      console.log("User Registered:", userData);
+      alert("Registration successful for " + userData.event + "!");
+      closeForm();
+    });
+
+    displayEvents();
+  </script>
+</body>
+</html>
